@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lost a pixel — PIXEL ME</title>
+  <meta name="author" content="Ayush Sahai">
+  <meta name="theme-color" content="#08080f">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2308080f'/%3E%3Crect x='5' y='5' width='9' height='9' fill='%23a78bfa'/%3E%3Crect x='18' y='5' width='9' height='9' fill='%2322d3ee' opacity='.55'/%3E%3Crect x='5' y='18' width='9' height='9' fill='%2322d3ee' opacity='.55'/%3E%3Crect x='18' y='18' width='9' height='9' fill='%23ff4d8d'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Silkscreen&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100svh; display: grid; place-items: center; text-align: center;
+      background: radial-gradient(50rem 36rem at 80% 0%, rgba(124,58,237,.2), transparent 60%),
+                  radial-gradient(40rem 30rem at 0% 90%, rgba(34,211,238,.1), transparent 60%), #08080f;
+      color: #f4f2fb; font-family: "Bricolage Grotesque", system-ui, sans-serif; padding: 2rem;
+      -webkit-font-smoothing: antialiased;
+    }
+    .code { font-family: "Silkscreen", monospace; font-size: .75rem; letter-spacing: .2em; color: #a78bfa; text-transform: uppercase; }
+    h1 { font-size: clamp(3rem, 11vw, 7rem); line-height: .95; letter-spacing: -.05em; margin: 1.2rem 0; font-weight: 800; }
+    h1 span { background: linear-gradient(115deg,#a78bfa,#22d3ee 50%,#ff4d8d); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    p { color: #8b87a3; max-width: 42ch; margin: 0 auto 2rem; line-height: 1.65; }
+    .pixels { display: flex; gap: 6px; justify-content: center; margin-bottom: 2rem; }
+    .pixels i { width: 12px; height: 12px; background: #a78bfa; animation: bob 1.6s cubic-bezier(.34,1.56,.64,1) infinite; }
+    .pixels i:nth-child(2) { background: #22d3ee; animation-delay: .12s; }
+    .pixels i:nth-child(3) { background: #ff4d8d; animation-delay: .24s; }
+    .pixels i:nth-child(4) { background: #22d3ee; animation-delay: .36s; }
+    .pixels i:nth-child(5) { background: #a78bfa; animation-delay: .48s; }
+    @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px) rotate(90deg); } }
+    a { display: inline-block; padding: .9rem 1.6rem; border-radius: 999px; color: #0a0812; font-weight: 600; text-decoration: none;
+        background: linear-gradient(115deg,#c4b0fd,#67e8f9 52%,#ff8fb5); box-shadow: 0 8px 30px -10px rgba(167,139,250,.6); }
+    a:hover { filter: brightness(1.08); }
+    small { display: block; margin-top: 3rem; color: #565270; font-family: "Silkscreen", monospace; font-size: .6rem; letter-spacing: .14em; text-transform: uppercase; }
+    @media (prefers-reduced-motion: reduce) { .pixels i { animation: none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="code">Error 404 · this cell is empty</p>
+    <h1>Lost a <span>pixel.</span></h1>
+    <div class="pixels" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <p>That page drifted out of the grid. Let’s get you back to the wave.</p>
+    <a href="/">Back to PIXEL ME</a>
+    <small>Designed &amp; developed by Ayush Sahai</small>
+  </main>
+</body>
+</html>

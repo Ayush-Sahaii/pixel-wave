@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>PIXEL ME — Turn photos into living pixel art</title>
+  <meta name="description" content="Drop a photo. Make it ripple. PIXEL ME turns any picture into an animated pixel-art GIF where every pixel is a live cell in a wave simulation.">
+  <meta name="author" content="Ayush Sahai">
+  <meta name="theme-color" content="#08080f">
+  <meta name="color-scheme" content="dark">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PIXEL ME — Living pixel art">
+  <meta property="og:description" content="Your photo, rebuilt as pixels that move like water. Make waves, tweak the palette, export a looping GIF.">
+  <meta property="og:image" content="/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="PIXEL ME — Living pixel art">
+  <meta name="twitter:description" content="Your photo, rebuilt as pixels that move like water.">
+  <meta name="twitter:image" content="/og.png">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%238b5cf6'/%3E%3Cstop offset='.5' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%23ff4d8d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='7' fill='%2308080f'/%3E%3Crect x='5' y='5' width='9' height='9' fill='url(%23g)'/%3E%3Crect x='18' y='5' width='9' height='9' fill='url(%23g)' opacity='.55'/%3E%3Crect x='5' y='18' width='9' height='9' fill='url(%23g)' opacity='.55'/%3E%3Crect x='18' y='18' width='9' height='9' fill='url(%23g)'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/sections.css">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-dot"></span></div>
+  <div class="toast-region" id="toastRegion" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <header class="nav" id="nav">
+    <a class="nav-brand" href="#top" aria-label="PIXEL ME — back to top">
+      <svg class="nav-mark" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+        <rect x="1" y="1" width="10" height="10" rx="1" fill="url(#navGrad)"/>
+        <rect x="13" y="1" width="10" height="10" rx="1" fill="url(#navGrad)" opacity=".45"/>
+        <rect x="1" y="13" width="10" height="10" rx="1" fill="url(#navGrad)" opacity=".45"/>
+        <rect x="13" y="13" width="10" height="10" rx="1" fill="url(#navGrad)"/>
+        <defs>
+          <linearGradient id="navGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop stop-color="#a78bfa"/><stop offset=".52" stop-color="#22d3ee"/><stop offset="1" stop-color="#ff4d8d"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <span class="nav-word">PIXEL&nbsp;ME</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#studio">Studio</a>
+      <a href="#how">How it works</a>
+      <a href="#gallery">Gallery</a>
+    </nav>
+    <a class="btn btn-small btn-ghost magnetic" href="#studio" data-magnetic>Open studio
+      <span class="btn-arrow" aria-hidden="true">↗</span>
+    </a>
+  </header>
+
+  <main>
+    <!-- ══════════ HERO ══════════ -->
+    <section class="hero" id="top" aria-label="Introduction">
+      <canvas id="heroCanvas" class="hero-canvas" role="img" aria-label="A living pixel-art sunset that ripples away from your pointer"></canvas>
+      <div class="hero-vignette" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <p class="hero-eyebrow pixel-label"><span class="pulse-dot" aria-hidden="true"></span> A tiny wave laboratory</p>
+        <h1 class="hero-title" aria-label="Pixel Me">
+          <span class="hero-word" aria-hidden="true">
+            <span class="hero-letter">P</span><span class="hero-letter">I</span><span class="hero-letter">X</span><span class="hero-letter">E</span><span class="hero-letter">L</span>
+          </span>
+          <span class="hero-word hero-word-accent" aria-hidden="true">
+            <span class="hero-letter">M</span><span class="hero-letter">E</span>
+          </span>
+        </h1>
+        <p class="hero-sub">Your photo, rebuilt as pixels that move like water.<br class="break-desktop"> Poke them. They poke back.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary magnetic" href="#studio" data-magnetic>Make yours ripple <span class="btn-arrow" aria-hidden="true">↓</span></a>
+          <a class="btn btn-quiet magnetic" href="#how" data-magnetic>How it works</a>
+        </div>
+      </div>
+      <div class="hero-hint pixel-label" aria-hidden="true">
+        <span class="hero-hint-icon"></span> Move to make waves · click for a big one
+      </div>
+      <a class="scroll-cue" href="#studio" aria-label="Scroll to the studio"><span></span></a>
+    </section>
+
+    <!-- ══════════ STUDIO ══════════ -->
+    <section class="section studio" id="studio" aria-labelledby="studio-title">
+      <div class="section-head reveal">
+        <p class="section-index pixel-label">01 / Studio</p>
+        <h2 id="studio-title">Make it <em>move.</em></h2>
+        <p class="section-lede">Drop any picture — a face, a pet, a sneaker, your lunch. We find the subject, shrink it to a grid, and hand you the wave machine.</p>
+      </div>
+
+      <div class="studio-shell glass reveal">
+        <div class="studio-stage">
+          <div class="dropzone" id="dropZone" role="button" tabindex="0" aria-label="Upload a photo. Activate to choose a file, or drag and drop an image here.">
+            <input type="file" id="fileInput" accept="image/*" hidden>
+            <div class="dropzone-inner">
+              <svg class="dropzone-icon" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+                <rect x="4" y="4" width="16" height="16" rx="2" fill="currentColor" opacity=".9"/>
+                <rect x="28" y="4" width="16" height="16" rx="2" fill="currentColor" opacity=".35"/>
+                <rect x="4" y="28" width="16" height="16" rx="2" fill="currentColor" opacity=".35"/>
+                <path d="M36 28v16M28 36h16" stroke="currentColor" stroke-width="4" stroke-linecap="square"/>
+              </svg>
+              <p class="dropzone-title">Drop a photo here</p>
+              <p class="dropzone-sub">or <span class="dropzone-browse">browse your files</span> · JPG, PNG, WebP, GIF</p>
+              <p class="dropzone-note pixel-label">Big, small, transparent — all welcome</p>
+            </div>
+          </div>
+
+          <div class="preview-card" id="previewCard">
+            <div class="preview-topline">
+              <span class="preview-badge pixel-label" id="previewBadge">Demo scene</span>
+              <span class="preview-meta mono" id="previewMeta">96 × 96 · 24 colors</span>
+            </div>
+            <div class="preview-frame" id="previewFrame">
+              <canvas id="studioCanvas" role="img" aria-label="Interactive pixel-art preview. Move your pointer across it to create ripples."></canvas>
+              <div class="preview-shine" aria-hidden="true"></div>
+            </div>
+            <p class="preview-caption pixel-label">Move to ripple · click / tap for a splash</p>
+          </div>
+        </div>
+
+        <div class="controls" aria-label="Pixel and wave controls">
+          <fieldset class="control-group">
+            <legend class="control-legend pixel-label">The pixels</legend>
+
+            <div class="control-row">
+              <div class="control-label"><label for="gridSize">Grid size</label><output class="mono" id="gridSizeValue" for="gridSize">64</output></div>
+              <input type="range" id="gridSize" min="32" max="128" step="1" value="64">
+              <div class="range-hints mono" aria-hidden="true"><span>32</span><span>chunky</span><span>128</span></div>
+            </div>
+
+            <div class="control-row">
+              <div class="control-label"><label for="colorCount">Colors</label><output class="mono" id="colorCountValue" for="colorCount">16</output></div>
+              <input type="range" id="colorCount" min="4" max="32" step="1" value="16">
+            </div>
+
+            <div class="control-row control-split">
+              <div class="control-label"><label for="paletteSelect">Palette</label></div>
+              <div class="select-wrap">
+                <select id="paletteSelect">
+                  <option value="original">Original · adaptive</option>
+                  <option value="gameboy">Gameboy · 4 greens</option>
+                  <option value="pico8">PICO-8 · 16 hues</option>
+                  <option value="sunset">Sunset · 12 warms</option>
+                  <option value="neon">Neon · 12 volts</option>
+                  <option value="mono">Mono · 8 greys</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="control-row control-split">
+              <div class="control-label"><label for="ditherSelect">Dithering</label></div>
+              <div class="select-wrap">
+                <select id="ditherSelect">
+                  <option value="none">None · clean</option>
+                  <option value="bayer">Bayer 4×4 · ordered</option>
+                  <option value="floyd">Floyd–Steinberg · organic</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="control-row toggle-row">
+              <label class="toggle" for="outlineToggle">
+                <input type="checkbox" id="outlineToggle">
+                <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+                <span class="toggle-text">Pixel outline <span class="toggle-sub">ink the edges</span></span>
+              </label>
+              <label class="toggle" for="boostToggle">
+                <input type="checkbox" id="boostToggle" checked>
+                <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+                <span class="toggle-text">Punch <span class="toggle-sub">contrast + saturation</span></span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="control-group">
+            <legend class="control-legend pixel-label">The water</legend>
+
+            <div class="control-row control-split">
+              <div class="control-label"><label for="waveSelect">Wave mood</label></div>
+              <div class="select-wrap">
+                <select id="waveSelect">
+                  <option value="calm">Calm · slow glass</option>
+                  <option value="classic" selected>Classic · pond</option>
+                  <option value="wild">Wild · deep end</option>
+                </select>
+              </div>
+            </div>
+            <p class="control-note">Pointer moves stir the surface. Clicks and taps make a proper splash.</p>
+          </fieldset>
+
+          <fieldset class="control-group export-group">
+            <legend class="control-legend pixel-label">Take it home</legend>
+            <div class="export-options">
+              <label class="mini-field"><span class="mini-label">Size</span>
+                <select id="exportSize">
+                  <option value="256">256 px</option>
+                  <option value="512" selected>512 px</option>
+                  <option value="768">768 px</option>
+                </select>
+              </label>
+              <label class="mini-field"><span class="mini-label">Frames</span>
+                <select id="exportFps">
+                  <option value="10">10 fps</option>
+                  <option value="15" selected>15 fps</option>
+                  <option value="20">20 fps</option>
+                </select>
+              </label>
+              <label class="mini-field"><span class="mini-label">Loop</span>
+                <select id="exportLength">
+                  <option value="1.5">1.5 s</option>
+                  <option value="2" selected>2 s</option>
+                  <option value="3">3 s</option>
+                </select>
+              </label>
+            </div>
+            <div class="export-actions">
+              <button class="btn btn-primary magnetic" id="gifBtn" type="button" data-magnetic>Download GIF <span class="btn-arrow" aria-hidden="true">↓</span></button>
+              <button class="btn btn-ghost magnetic" id="pngBtn" type="button" data-magnetic>PNG still</button>
+            </div>
+            <div class="export-progress" id="exportProgress" hidden>
+              <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+              <span class="progress-label mono" id="progressLabel">0%</span>
+            </div>
+          </fieldset>
+        </div>
+      </div>
+      <p class="studio-foot pixel-label reveal">No sign-up. No watermark. Just pixels.</p>
+    </section>
+
+    <!-- ══════════ HOW ══════════ -->
+    <section class="section how" id="how" aria-labelledby="how-title">
+      <div class="section-head reveal">
+        <p class="section-index pixel-label">02 / How it works</p>
+        <h2 id="how-title">Three steps. <em>Zero learning curve.</em></h2>
+      </div>
+      <ol class="steps">
+        <li class="step glass reveal">
+          <span class="step-num pixel-label">Step 01</span>
+          <svg class="step-icon" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+            <rect class="px px-a" x="8" y="8" width="12" height="12" fill="#a78bfa"/>
+            <rect class="px px-b" x="24" y="8" width="12" height="12" fill="#a78bfa" opacity=".55"/>
+            <rect class="px px-c" x="40" y="8" width="12" height="12" fill="#a78bfa" opacity=".25"/>
+            <rect class="px px-b" x="8" y="24" width="12" height="12" fill="#22d3ee" opacity=".55"/>
+            <rect class="px px-a" x="24" y="24" width="12" height="12" fill="#22d3ee"/>
+            <rect class="px px-b" x="40" y="24" width="12" height="12" fill="#22d3ee" opacity=".55"/>
+            <rect class="px px-c" x="8" y="40" width="12" height="12" fill="#ff4d8d" opacity=".25"/>
+            <rect class="px px-b" x="24" y="40" width="12" height="12" fill="#ff4d8d" opacity=".55"/>
+            <rect class="px px-a" x="40" y="40" width="12" height="12" fill="#ff4d8d"/>
+          </svg>
+          <h3>Drop a photo</h3>
+          <p>Any image works. We find the interesting part, square it up, and average it down to a tidy little grid.</p>
+        </li>
+        <li class="step glass reveal">
+          <span class="step-num pixel-label">Step 02</span>
+          <svg class="step-icon step-icon-wave" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+            <rect class="px" x="8" y="26" width="8" height="8" fill="#22d3ee"/>
+            <rect class="px" x="20" y="26" width="8" height="8" fill="#22d3ee" opacity=".8"/>
+            <rect class="px" x="32" y="26" width="8" height="8" fill="#a78bfa" opacity=".8"/>
+            <rect class="px" x="44" y="26" width="8" height="8" fill="#ff4d8d"/>
+            <rect class="wave-ring" x="26" y="10" width="12" height="12" fill="none" stroke="#a78bfa" stroke-width="2"/>
+            <rect class="wave-ring wave-ring-late" x="18" y="2" width="28" height="28" fill="none" stroke="#22d3ee" stroke-width="2"/>
+          </svg>
+          <h3>Make waves</h3>
+          <p>Every cell is a live piece of a water simulation. Glide to stir it, click for a splash, drag on touch to paint a trail.</p>
+        </li>
+        <li class="step glass reveal">
+          <span class="step-num pixel-label">Step 03</span>
+          <svg class="step-icon" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+            <rect x="12" y="6" width="40" height="40" rx="3" fill="none" stroke="#a78bfa" stroke-width="3"/>
+            <rect class="px px-a" x="20" y="14" width="8" height="8" fill="#22d3ee"/>
+            <rect class="px px-b" x="36" y="14" width="8" height="8" fill="#ff4d8d"/>
+            <rect class="px px-c" x="20" y="30" width="8" height="8" fill="#ff4d8d"/>
+            <rect class="px px-a" x="36" y="30" width="8" height="8" fill="#22d3ee"/>
+            <path class="export-arrow" d="M32 48v10m-6-6 6 6 6-6" stroke="#f5f3ff" stroke-width="3" fill="none" stroke-linecap="square"/>
+          </svg>
+          <h3>Take it home</h3>
+          <p>Export a seamless looping GIF — encoded right here, no server round-trip — or grab a crisp PNG still.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ══════════ GALLERY ══════════ -->
+    <section class="section gallery-section" id="gallery" aria-labelledby="gallery-title">
+      <div class="section-head reveal">
+        <p class="section-index pixel-label">03 / Gallery</p>
+        <h2 id="gallery-title">This session's <em>ripples.</em></h2>
+        <p class="section-lede">Everything you make stays in this browser. Hover a tile to stir it, tap to load it back into the studio.</p>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+      <div class="gallery-empty glass reveal" id="galleryEmpty">
+        <span class="gallery-empty-pixels" aria-hidden="true"></span>
+        <p>Your creations will gather here. Make the first splash in the studio.</p>
+        <a class="btn btn-small btn-ghost magnetic" href="#studio" data-magnetic>Start pixelating</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ══════════ FOOTER ══════════ -->
+  <footer class="footer">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <span class="nav-word">PIXEL&nbsp;ME</span>
+        <p>Tiny squares. Big feelings.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#studio">Studio</a>
+        <a href="#how">How it works</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </div>
+    <div class="sahai-wrap" id="sahaiWrap" aria-hidden="true">
+      <canvas id="sahaiCanvas" class="sahai-canvas"></canvas>
+    </div>
+    <div class="footer-bottom">
+      <p>Designed &amp; developed by <span class="footer-name">Ayush Sahai</span></p>
+      <p class="pixel-label">Made of light &amp; tiny squares · <span id="year">2026</span></p>
+    </div>
+  </footer>
+
+  <noscript>
+    <div style="position:fixed;inset:auto 1rem 1rem;z-index:99;padding:1rem 1.25rem;background:#17132a;border:1px solid #a78bfa;border-radius:12px;color:#f5f3ff;font:14px/1.5 system-ui">
+      PIXEL ME needs JavaScript to run its wave lab. Please enable it and reload.
+    </div>
+  </noscript>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
