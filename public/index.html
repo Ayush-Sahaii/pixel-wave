@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>PIXEL ME — Your photo, spelled in glyphs</title>
+  <meta name="description" content="Drop a photo. PIXEL ME rebuilds it from tens of thousands of tiny tinted glyphs that ripple like water — then export a looping GIF or a sharp PNG.">
+  <meta name="author" content="Ayush Sahai">
+  <meta name="theme-color" content="#08080f">
+  <meta name="color-scheme" content="dark">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PIXEL ME — Living glyph portraits">
+  <meta property="og:description" content="Your photo, spelled out in thousands of tinted glyphs that move like water. Calibrate the eyes. Export the loop.">
+  <meta property="og:image" content="/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="PIXEL ME — Living glyph portraits">
+  <meta name="twitter:description" content="Your photo, spelled out in thousands of tinted glyphs.">
+  <meta name="twitter:image" content="/og.png">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%238b5cf6'/%3E%3Cstop offset='.5' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%23ff4d8d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='7' fill='%2308080f'/%3E%3Ctext x='16' y='22' font-family='monospace' font-weight='bold' font-size='18' fill='url(%23g)' text-anchor='middle'%3E%40%3C/text%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/sections.css">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-dot"></span></div>
+  <div class="toast-region" id="toastRegion" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <header class="nav" id="nav">
+    <a class="nav-brand" href="#top" aria-label="PIXEL ME — back to top">
+      <svg class="nav-mark" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+        <rect x="1" y="1" width="10" height="10" rx="1" fill="url(#navGrad)"/>
+        <rect x="13" y="1" width="10" height="10" rx="1" fill="url(#navGrad)" opacity=".45"/>
+        <rect x="1" y="13" width="10" height="10" rx="1" fill="url(#navGrad)" opacity=".45"/>
+        <rect x="13" y="13" width="10" height="10" rx="1" fill="url(#navGrad)"/>
+        <defs>
+          <linearGradient id="navGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop stop-color="#a78bfa"/><stop offset=".52" stop-color="#22d3ee"/><stop offset="1" stop-color="#ff4d8d"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <span class="nav-word">PIXEL&nbsp;ME</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#studio">Studio</a>
+      <a href="#how">How it works</a>
+    </nav>
+    <a class="btn btn-small btn-ghost magnetic" href="#studio" data-magnetic>Open studio
+      <span class="btn-arrow" aria-hidden="true">↗</span>
+    </a>
+  </header>
+
+  <main>
+    <!-- ══════════ STAGE (hero + studio, one full-viewport field) ══════════ -->
+    <section class="stage-section" id="top" aria-label="Interactive glyph portrait">
+      <div class="stage" id="stage">
+        <canvas id="stageCanvas" class="stage-canvas" role="img" aria-label="Your photo rebuilt from thousands of tinted glyphs that ripple away from your pointer"></canvas>
+        <div class="stage-vignette" aria-hidden="true"></div>
+
+        <div class="stage-overlay" aria-hidden="false">
+          <p class="stage-eyebrow pixel-label"><span class="pulse-dot" aria-hidden="true"></span> A living type laboratory</p>
+          <h1 class="hero-title" aria-label="Pixel Me">
+            <span class="hero-word" aria-hidden="true">
+              <span class="hero-letter">P</span><span class="hero-letter">I</span><span class="hero-letter">X</span><span class="hero-letter">E</span><span class="hero-letter">L</span>
+            </span>
+            <span class="hero-word hero-word-accent" aria-hidden="true">
+              <span class="hero-letter">M</span><span class="hero-letter">E</span>
+            </span>
+          </h1>
+          <p class="hero-sub">Your photo, spelled out in thousands of tinted glyphs.<br class="break-desktop"> Drag across it — it ripples. Calibrate the eyes — it blinks.</p>
+        </div>
+
+        <div class="stage-topline">
+          <span class="preview-badge pixel-label" id="stageBadge">Demo portrait</span>
+          <span class="preview-meta mono" id="stageMeta">— glyphs</span>
+        </div>
+
+        <p class="stage-hint pixel-label" aria-hidden="true">Move to ripple · tap for a ring · calibrate to make it blink</p>
+      </div>
+    </section>
+
+    <!-- ══════════ HOW ══════════ -->
+    <section class="section how" id="how" aria-labelledby="how-title">
+      <div class="section-head reveal">
+        <p class="section-index pixel-label">01 / How it works</p>
+        <h2 id="how-title">Three moves. <em>It starts breathing.</em></h2>
+      </div>
+      <ol class="steps">
+        <li class="step glass reveal">
+          <span class="step-num pixel-label">Step 01</span>
+          <svg class="step-icon" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+            <rect class="px px-a" x="8" y="8" width="12" height="12" fill="#a78bfa"/>
+            <rect class="px px-b" x="24" y="8" width="12" height="12" fill="#a78bfa" opacity=".55"/>
+            <rect class="px px-c" x="40" y="8" width="12" height="12" fill="#a78bfa" opacity=".25"/>
+            <rect class="px px-b" x="8" y="24" width="12" height="12" fill="#22d3ee" opacity=".55"/>
+            <rect class="px px-a" x="24" y="24" width="12" height="12" fill="#22d3ee"/>
+            <rect class="px px-b" x="40" y="24" width="12" height="12" fill="#22d3ee" opacity=".55"/>
+            <rect class="px px-c" x="8" y="40" width="12" height="12" fill="#ff4d8d" opacity=".25"/>
+            <rect class="px px-b" x="24" y="40" width="12" height="12" fill="#ff4d8d" opacity=".55"/>
+            <rect class="px px-a" x="40" y="40" width="12" height="12" fill="#ff4d8d"/>
+          </svg>
+          <h3>Drop a photo</h3>
+          <p>Any picture works. We find the subject, square it up, and read every pixel with proper area-averaging and local contrast.</p>
+        </li>
+        <li class="step glass reveal">
+          <span class="step-num pixel-label">Step 02</span>
+          <svg class="step-icon step-icon-wave" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+            <rect class="px" x="8" y="26" width="8" height="8" fill="#22d3ee"/>
+            <rect class="px" x="20" y="26" width="8" height="8" fill="#22d3ee" opacity=".8"/>
+            <rect class="px" x="32" y="26" width="8" height="8" fill="#a78bfa" opacity=".8"/>
+            <rect class="px" x="44" y="26" width="8" height="8" fill="#ff4d8d"/>
+            <rect class="wave-ring" x="26" y="10" width="12" height="12" fill="none" stroke="#a78bfa" stroke-width="2"/>
+            <rect class="wave-ring wave-ring-late" x="18" y="2" width="28" height="28" fill="none" stroke="#22d3ee" stroke-width="2"/>
+          </svg>
+          <h3>Watch it assemble</h3>
+          <p>Tens of thousands of glyphs fly in and spell your photo by brightness, tinted with its true colour. Strong edges get directional marks.</p>
+        </li>
+        <li class="step glass reveal">
+          <span class="step-num pixel-label">Step 03</span>
+          <svg class="step-icon" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+            <rect x="12" y="6" width="40" height="40" rx="3" fill="none" stroke="#a78bfa" stroke-width="3"/>
+            <rect class="px px-a" x="20" y="14" width="8" height="8" fill="#22d3ee"/>
+            <rect class="px px-b" x="36" y="14" width="8" height="8" fill="#ff4d8d"/>
+            <rect class="px px-c" x="20" y="30" width="8" height="8" fill="#ff4d8d"/>
+            <rect class="px px-a" x="36" y="30" width="8" height="8" fill="#22d3ee"/>
+            <path class="export-arrow" d="M32 48v10m-6-6 6 6 6-6" stroke="#f5f3ff" stroke-width="3" fill="none" stroke-linecap="square"/>
+          </svg>
+          <h3>Give it a pulse</h3>
+          <p>Calibrate the eyes and chin and it blinks and follows your finger. Then export a seamless looping GIF or a 2× PNG still.</p>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <!-- ══════════ FOOTER ══════════ -->
+  <footer class="footer">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <span class="nav-word">PIXEL&nbsp;ME</span>
+        <p>Tiny glyphs. Big feelings.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#top">Studio</a>
+        <a href="#how">How it works</a>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </div>
+    <div class="sahai-wrap" id="sahaiWrap" aria-hidden="true">
+      <canvas id="sahaiCanvas" class="sahai-canvas"></canvas>
+    </div>
+    <div class="footer-bottom">
+      <p>Designed &amp; developed by <span class="footer-name">Ayush Sahai</span></p>
+      <p class="pixel-label">Spelled in glyphs &amp; light · <span id="year">2026</span></p>
+    </div>
+  </footer>
+
+  <!-- ══════════ FLOATING GLASS DOCK ══════════ -->
+  <div class="dock-wrap">
+    <div class="dock glass" role="toolbar" aria-label="Studio controls">
+      <div class="dropzone dock-btn" id="dropZone" role="button" tabindex="0" aria-label="Upload a photo (U)">
+        <input type="file" id="fileInput" accept="image/*" hidden>
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 3v9m-4-4 4 4 4-4M4 16h12" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="square"/></svg>
+        <span class="dock-label">Upload</span><kbd class="dock-key">U</kbd>
+      </div>
+      <button class="dock-btn magnetic" id="replayBtn" type="button" data-magnetic aria-label="Replay the assemble animation (R)">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10a6 6 0 1 1 2 4.5M4 10V6m0 4h4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="square"/></svg>
+        <span class="dock-label">Replay</span><kbd class="dock-key">R</kbd>
+      </button>
+      <button class="dock-btn magnetic" id="calibrateBtn" type="button" data-magnetic aria-pressed="false" aria-label="Calibrate eyes and chin (C)">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><ellipse cx="10" cy="10" rx="7" ry="4.2" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="10" cy="10" r="2.2" fill="currentColor"/></svg>
+        <span class="dock-label">Calibrate</span><kbd class="dock-key">C</kbd>
+      </button>
+      <button class="dock-btn magnetic" id="tuneBtn" type="button" data-magnetic aria-expanded="false" aria-label="Open tuning panel (T)">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.6"/><circle cx="7" cy="6" r="1.8" fill="currentColor"/><circle cx="13" cy="10" r="1.8" fill="currentColor"/><circle cx="8" cy="14" r="1.8" fill="currentColor"/></svg>
+        <span class="dock-label">Tune</span><kbd class="dock-key">T</kbd>
+      </button>
+      <button class="dock-btn magnetic" id="invertBtn" type="button" data-magnetic aria-pressed="false" aria-label="Toggle light glyphs on dark (I)">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="6.5" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M10 3.5v13a6.5 6.5 0 0 0 0-13Z" fill="currentColor"/></svg>
+        <span class="dock-label">Tint</span><kbd class="dock-key">I</kbd>
+      </button>
+      <span class="dock-sep" aria-hidden="true"></span>
+      <button class="dock-btn magnetic" id="pngBtn" type="button" data-magnetic aria-label="Export a sharp PNG (P)">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M10 7v6m-3-3 3 3 3-3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="square"/></svg>
+        <span class="dock-label">PNG</span><kbd class="dock-key">P</kbd>
+      </button>
+      <button class="dock-btn dock-primary magnetic" id="gifBtn" type="button" data-magnetic aria-label="Export a looping GIF (G)">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M7 12.5v-5h3.4M7 10h2.2M12.8 12.5v-5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="square"/></svg>
+        <span class="dock-label">GIF</span><kbd class="dock-key">G</kbd>
+      </button>
+    </div>
+
+    <div class="export-progress dock-progress" id="exportProgress" hidden>
+      <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+      <span class="progress-label mono" id="progressLabel">0%</span>
+    </div>
+
+    <!-- Tune panel -->
+    <div class="tune-panel glass" id="tunePanel" hidden>
+      <p class="tune-title pixel-label">Tune the field</p>
+      <div class="tune-grid">
+        <div class="control-row">
+          <div class="control-label"><label for="cellSize">Cell size</label><output class="mono" id="cellSizeValue" for="cellSize">6.5px</output></div>
+          <input type="range" id="cellSize" min="5" max="8" step="0.25" value="6.5">
+        </div>
+        <div class="control-row">
+          <div class="control-label"><label for="contrast">Contrast</label><output class="mono" id="contrastValue" for="contrast">1.18</output></div>
+          <input type="range" id="contrast" min="0.8" max="1.7" step="0.02" value="1.18">
+        </div>
+        <div class="control-row">
+          <div class="control-label"><label for="sharpness">Sharpness</label><output class="mono" id="sharpnessValue" for="sharpness">0.50</output></div>
+          <input type="range" id="sharpness" min="0" max="1.2" step="0.05" value="0.5">
+        </div>
+        <div class="control-row">
+          <div class="control-label"><label for="rippleStrength">Ripple</label><output class="mono" id="rippleStrengthValue" for="rippleStrength">1.0</output></div>
+          <input type="range" id="rippleStrength" min="0.3" max="2.2" step="0.1" value="1">
+        </div>
+        <div class="control-row">
+          <div class="control-label"><label for="glyphSet">Glyph set</label></div>
+          <div class="select-wrap"><select id="glyphSet">
+            <option value="classic" selected>Classic</option>
+            <option value="blocks">Blocks</option>
+            <option value="dots">Dots</option>
+            <option value="binary">Binary</option>
+            <option value="hindi">Hindi-letters</option>
+          </select></div>
+        </div>
+        <div class="control-row">
+          <div class="control-label"><label for="colorMode">Color mode</label></div>
+          <div class="select-wrap"><select id="colorMode">
+            <option value="true" selected>True color</option>
+            <option value="duotone">Duotone</option>
+            <option value="green">Mono green</option>
+            <option value="amber">Amber</option>
+          </select></div>
+        </div>
+        <div class="control-row control-split2">
+          <label class="mini-field"><span class="mini-label">GIF size</span>
+            <select id="exportSize">
+              <option value="384">384</option>
+              <option value="512" selected>512</option>
+              <option value="640">640</option>
+            </select>
+          </label>
+          <label class="mini-field"><span class="mini-label">FPS</span>
+            <select id="exportFps">
+              <option value="10">10</option>
+              <option value="15" selected>15</option>
+              <option value="20">20</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <noscript>
+    <div style="position:fixed;inset:auto 1rem 1rem;z-index:99;padding:1rem 1.25rem;background:#17132a;border:1px solid #a78bfa;border-radius:12px;color:#f5f3ff;font:14px/1.5 system-ui">
+      PIXEL ME needs JavaScript to run its glyph lab. Please enable it and reload.
+    </div>
+  </noscript>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

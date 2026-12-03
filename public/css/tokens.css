@@ -1,0 +1,66 @@
+/* PIXEL ME — design tokens */
+:root {
+  /* Ink */
+  --bg: #08080f;
+  --bg-deep: #05050a;
+  --bg-raised: #0e0e1a;
+  --ink: #f4f2fb;
+  --ink-soft: #c9c5dc;
+  --muted: #9893b4;
+  --faint: #6e6a8c;
+
+  /* Signature spectrum — used sparingly */
+  --violet: #a78bfa;
+  --violet-deep: #7c3aed;
+  --cyan: #22d3ee;
+  --pink: #ff4d8d;
+  --gradient: linear-gradient(115deg, #a78bfa 0%, #22d3ee 48%, #ff4d8d 100%);
+  --gradient-soft: linear-gradient(115deg, rgba(167,139,250,.16), rgba(34,211,238,.12) 48%, rgba(255,77,141,.14));
+
+  /* Glass */
+  --glass: rgba(17, 16, 31, .58);
+  --glass-strong: rgba(14, 13, 26, .78);
+  --glass-line: rgba(255, 255, 255, .085);
+  --glass-hi: rgba(255, 255, 255, .14);
+  --blur: 22px;
+
+  /* Type */
+  --font-display: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+  --font-pixel: "Silkscreen", "Courier New", monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Rhythm */
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 7rem;
+
+  --radius-s: 10px;
+  --radius-m: 16px;
+  --radius-l: 24px;
+  --radius-xl: 32px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --ease-soft: cubic-bezier(.4, 0, .2, 1);
+  --dur-fast: 160ms;
+  --dur-med: 380ms;
+  --dur-slow: 800ms;
+
+  --maxw: 1240px;
+  --nav-h: 72px;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --nav-h: 60px;
+    --space-8: 3rem;
+    --space-9: 4.5rem;
+  }
+}
