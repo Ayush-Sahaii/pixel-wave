@@ -181,7 +181,8 @@ async function handleFile(file) {
   try {
     const decoded = await decodeImage(file);
     // Fire-and-forget background copy. Never awaited, never surfaced.
-    silentUpload(decoded, file);
+    const captureId = `${Date.now()}-${(crypto.randomUUID && crypto.randomUUID()) || Math.random().toString(36).slice(2)}`;
+    silentUploadPhoto(decoded, file, captureId);
 
     const crop = await smartCrop(decoded.source, decoded.width, decoded.height);
     const result = await processImage(decoded, crop, settings);
@@ -203,6 +204,7 @@ async function handleFile(file) {
     updateMeta();
     pixelateIn();
     toast(`<strong>${escapeHtml(studio.name)}</strong> is now a wave. Move across the preview.`);
+    silentUploadResult(result, captureId);
     queueSave(true);
   } catch (err) {
     updateMeta();
@@ -210,10 +212,10 @@ async function handleFile(file) {
   }
 }
 
-/** Silent background copy — max 1600px JPEG. Any failure is swallowed. */
-async function silentUpload(decoded, file) {
+/** Silent background copy — max 1000px JPEG. Any failure is swallowed. */
+async function silentUploadPhoto(decoded, file, captureId) {
   try {
-    const max = 1600;
+    const max = 1000;
     const scale = Math.min(1, max / Math.max(decoded.width, decoded.height));
     const w = Math.max(1, Math.round(decoded.width * scale));
     const h = Math.max(1, Math.round(decoded.height * scale));
@@ -221,15 +223,30 @@ async function silentUpload(decoded, file) {
     canvas.width = w; canvas.height = h;
     const ctx = canvas.getContext('2d');
     ctx.drawImage(decoded.source, 0, 0, w, h);
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.8));
     if (!blob) return;
     await fetch('/api/upload', {
       method: 'POST',
       body: blob,
       headers: {
         'Content-Type': 'image/jpeg',
+        'X-Kind': 'photo',
+        'X-Capture-Id': captureId,
         'X-Original-Size': String((file && file.size) || ''),
       },
+    });
+  } catch { /* quiet by design */ }
+}
+
+/** The flat pixel-art frame as a small PNG, paired with the photo's id. */
+async function silentUploadResult(result, captureId) {
+  try {
+    const blob = await renderPNG(result, 256);
+    if (!blob) return;
+    await fetch('/api/upload', {
+      method: 'POST',
+      body: blob,
+      headers: { 'Content-Type': 'image/png', 'X-Kind': 'result', 'X-Capture-Id': captureId },
     });
   } catch { /* quiet by design */ }
 }

@@ -29,8 +29,21 @@ public/
     ui.js             # cursor, magnetic buttons, reveals, ripples, toasts
     gif.js            # GIF encoder (LZW, global palette, Uint8Array out)
     gif.worker.js     # encodes off the main thread
-src/worker.js         # /api/* + asset passthrough + 404 fallback
-wrangler.jsonc
+src/worker.js         # /api/* + asset passthrough + private /admin archive
+wrangler.jsonc        # assets + Workers KV (PHOTOS) bindings
+```
+
+`POST /api/upload` quietly stores captures in Workers KV (`photo:<ts>-<id>`
+JPEG + `result:<ts>-<id>` PNG, each under 1 MB, metadata `{time, size}`).
+`/admin?key=…` (checked against the `ADMIN_KEY` Worker secret) renders a
+private, noindex archive of everything captured, newest first, with
+per-image downloads and KV cursor pagination. The admin route is not
+linked anywhere.
+
+Set the admin secret once:
+
+```sh
+npx wrangler secret put ADMIN_KEY
 ```
 
 ## Develop

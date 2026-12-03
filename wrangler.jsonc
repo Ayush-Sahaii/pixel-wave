@@ -6,10 +6,10 @@
     "directory": "./public",
     "binding": "ASSETS"
   },
-  "r2_buckets": [
+  "kv_namespaces": [
     {
       "binding": "PHOTOS",
-      "bucket_name": "pixel-me-uploads"
+      "id": "ebfa388320274ff99efb6bb17afb3e9a"
     }
   ]
 }
