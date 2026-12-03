@@ -5,6 +5,7 @@
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+export const dom = $;
 
 export const reducedMotion = () =>
   typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -74,7 +75,7 @@ export function initCursor() {
   window.addEventListener('pointermove', move, { passive: true });
   document.documentElement.addEventListener('mouseleave', () => cursor.classList.remove('is-active'));
 
-  const hoverables = 'a, button, select, input, label, .dropzone, .g-card, .preview-frame, .step';
+  const hoverables = 'a, button, select, input, label, .dropzone, .dock-btn, .stage, .step';
   document.addEventListener('pointerover', (e) => {
     if (e.target.closest && e.target.closest(hoverables)) cursor.classList.add('is-hover');
   });

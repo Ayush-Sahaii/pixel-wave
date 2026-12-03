@@ -1,16 +1,18 @@
 # PIXEL ME
 
-Turn any photo into a living pixel-art GIF. Every pixel is a cell in a tiny
-wave simulation — move your pointer, tap, or drag and the picture ripples like
-water. Tweak the grid, palette and dithering, then export a real looping GIF or
-a crisp PNG. All image processing happens in the browser.
+Turn any photo into a living glyph portrait. Your picture is rebuilt from
+tens of thousands of tiny tinted glyphs — each one chosen by local brightness
+and coloured from the true source pixel — floating on a wave simulation.
+Drag to ripple, tap to splash, calibrate the eyes and it blinks. Export a
+seamless looping GIF or a sharp PNG. All image processing happens in the
+browser.
 
 ## Stack
 
 - Vanilla HTML / CSS / ES modules. **No build step, no framework, no runtime deps.**
 - Static assets in `public/`, served by a small Worker in `src/worker.js`.
-- Hand-written GIF89a encoder (LZW + global palette) running in a Web Worker.
-- Canvas 2D wave field, typed arrays, DPR-aware rendering.
+- WebGL2 instanced glyph rendering (Canvas2D sprite fallback), pre-baked atlas.
+- Hand-written GIF89a encoder (LZW, global palette) running in a Web Worker.
 
 ## Structure
 
@@ -20,12 +22,14 @@ public/
   404.html            # on-brand not-found page
   css/                # design tokens, base, components, sections
   js/
-    main.js           # boot, state, studio wiring, gallery, export flow
-    engine.js         # decode, smart crop, area-average, quantize, PNG render
-    crop.js           # FaceDetector with saliency fallback
-    palette.js        # median-cut, presets, nearest-colour mapping
-    dither.js         # none / Bayer 4x4 / Floyd–Steinberg
-    wave.js           # wave simulation + pixel renderer
+    main.js           # boot, state, dock wiring, calibrate, export flow
+    engine.js         # EXIF decode, area-average, auto-levels, CLAHE, unsharp, Sobel
+    crop.js           # decodeImage + FaceDetector smart crop, saliency fallback
+    glyphs.js         # glyph sets, luminance ramps, atlas baking
+    render.js         # WebGL2 instanced renderer + Canvas2D fallback
+    mosaic.js         # composer: waves, intro assembly, blink/iris life, still painter
+    palette.js        # median-cut + k-means for the GIF export palette
+    wave.js           # damped 2D height-field simulation
     ui.js             # cursor, magnetic buttons, reveals, ripples, toasts
     gif.js            # GIF encoder (LZW, global palette, Uint8Array out)
     gif.worker.js     # encodes off the main thread
