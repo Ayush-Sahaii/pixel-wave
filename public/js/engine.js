@@ -214,6 +214,48 @@ export function gridFor(cssWidth, cssHeight, cellCss) {
   return { cols, rows, cell: Math.min(cssWidth / cols, cssHeight / rows) };
 }
 
+/**
+ * A luminance-focused field for the dot-matrix renderer: grayscale/duotone
+ * tone pipeline, then a per-mode tint. Dot brightness is driven purely by
+ * luminance so the halftone reads like an LED panel regardless of colour.
+ * Reuses the same sample/tone stages as `analyze`.
+ */
+export function analyzeLuma(decoded, crop, cols, rows, settings, dotTone) {
+  const img = sampleRegion(decoded.source, crop, cols, rows);
+  const data = img.data;
+  const count = cols * rows;
+
+  let lum = toLuminance(data, count);
+  autoLevels(lum);
+  lum = localContrast(lum, cols, rows, settings.contrast - 1 + 0.45);
+  lum = unsharp(lum, cols, rows, settings.sharpness);
+
+  const { mag, dir } = sobel(lum, cols, rows);
+
+  const tone = dotTone || DOT_TONE_DEFAULT;
+  const color = new Uint8Array(count * 3);
+  const slot = new Uint8Array(count);
+  const edgeDir = new Int8Array(count);
+  const edgeMag = new Float32Array(count);
+
+  for (let i = 0; i < count; i++) {
+    const a = data[i * 4 + 3] / 255;
+    let l = (lum[i] / 255) * a; // transparent = dark
+    slot[i] = clamp(Math.round(l * 31), 0, 31);
+    const t = i * 3;
+    color[t] = Math.round(tone.a[0] + (tone.b[0] - tone.a[0]) * l);
+    color[t + 1] = Math.round(tone.a[1] + (tone.b[1] - tone.a[1]) * l);
+    color[t + 2] = Math.round(tone.a[2] + (tone.b[2] - tone.a[2]) * l);
+    edgeDir[i] = mag[i] > 0.18 ? dir[i] : -1;
+    edgeMag[i] = mag[i];
+  }
+
+  return { cols, rows, color, slot, edgeDir, edgeMag, dirNames: DIR_NAMES, settings: { ...settings } };
+}
+
+/* Dot-matrix default tone (duotone near-white on ink). */
+const DOT_TONE_DEFAULT = { a: [10, 8, 24], b: [238, 232, 255] };
+
 /* ── Demo portrait ─────────────────────────────────────────────────────────
  * A procedural face-ish bust so the hero/demo has something alive before any
  * upload: head, shoulders, eyes, mouth, rim light — pure math, no assets. */

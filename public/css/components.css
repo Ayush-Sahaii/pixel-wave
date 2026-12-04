@@ -518,3 +518,65 @@ select:disabled { opacity: .35; cursor: not-allowed; }
   background: rgba(34, 211, 238, .14);
   transform: scale(1.05);
 }
+
+/* ── Living Portrait (dot-matrix) mode ───────────────── */
+.dock-btn.is-living {
+  background: rgba(34, 211, 238, .16);
+  color: #fff;
+  border-color: rgba(34, 211, 238, .5);
+  box-shadow: 0 0 18px rgba(34, 211, 238, .28) inset;
+}
+.stage.is-living .stage-canvas { filter: none; }
+.stage.is-calibrating-dots { cursor: crosshair; }
+.stage.is-calibrating-dots .stage-overlay { opacity: .25; transition: opacity .3s; }
+
+/* Pulsing confirmation markers at each calibrated point */
+.cal-marker {
+  position: absolute;
+  z-index: 4;
+  width: 18px; height: 18px;
+  margin: -9px 0 0 -9px;
+  border: 2px solid var(--cyan);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(34,211,238,.2), 0 0 14px rgba(34,211,238,.6);
+  pointer-events: none;
+  animation: cal-pop .5s var(--ease-spring) both, cal-pulse 1.6s ease-in-out .5s infinite;
+}
+.cal-marker::after {
+  content: "";
+  position: absolute; inset: 5px;
+  background: var(--cyan);
+  border-radius: 50%;
+}
+.cal-marker.is-eye { border-color: var(--pink); }
+.cal-marker.is-eye::after { background: var(--pink); box-shadow: 0 0 10px var(--pink); }
+.cal-marker.is-chin { border-color: var(--violet); }
+.cal-marker.is-chin::after { background: var(--violet); box-shadow: 0 0 10px var(--violet); }
+@keyframes cal-pop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes cal-pulse { 50% { box-shadow: 0 0 0 6px rgba(34,211,238,.06), 0 0 20px rgba(34,211,238,.4); } }
+@media (prefers-reduced-motion: reduce) { .cal-marker { animation: cal-pop .2s ease both; } }
+
+/* Calibration instruction pill */
+.cal-hint {
+  position: absolute;
+  z-index: 5;
+  left: 50%; top: calc(var(--nav-h) + 4.2rem);
+  transform: translateX(-50%);
+  padding: .6rem 1.1rem;
+  border-radius: 999px;
+  background: rgba(14, 13, 26, .82);
+  border: 1px solid rgba(167,139,250,.4);
+  backdrop-filter: blur(12px);
+  color: var(--ink);
+  font-size: .8rem;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: cal-hint-in .4s var(--ease-spring) both;
+}
+.cal-hint kbd {
+  font-family: var(--font-pixel); font-size: .58rem;
+  border: 1px solid var(--glass-line); border-radius: 4px;
+  padding: .1rem .35rem; margin: 0 .1rem; color: var(--cyan);
+}
+@keyframes cal-hint-in { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }

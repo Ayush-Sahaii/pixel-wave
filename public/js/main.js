@@ -4,13 +4,14 @@
  * Designed & developed by Ayush Sahai.
  */
 
-import { analyze, gridFor, makeDemoPortrait, DEFAULT_SETTINGS, BG } from './engine.js';
+import { analyze, analyzeLuma, gridFor, makeDemoPortrait, DEFAULT_SETTINGS, BG } from './engine.js';
 import { decodeImage, smartCrop, makeCanvas } from './crop.js';
 import { GlyphRenderer, detectWebGL2 } from './render.js';
 import { MosaicComposer, WAVE_MOODS, paintStill } from './mosaic.js';
 import { WaveSim } from './wave.js';
 import { glyphSetFor } from './glyphs.js';
 import { extractPalette, nearestIndex } from './palette.js';
+import { PixelFaceAnimator, DOT_TONES } from './pixelFace.js';
 import {
   dom as $, toast, initNav, initReveals, initCursor, initMagnetic, initHeroLetters,
   initDropzone, initParallax, downloadBlob, reducedMotion, finePointer,
@@ -63,21 +64,45 @@ let state = {
   eyeMarks: [],
 };
 
+/* ── Living Portrait (dot-matrix) — additive mode, default OFF ─────────── */
+const livingAnimator = new PixelFaceAnimator(stageCanvas);
+livingAnimator.reduced = reduceMotion;
+livingAnimator.strength = settings.ripple;
+let livingMode = false;
+let dotDensity = 1.0;
+let dotTone = DOT_TONES.duo;
+
 function currentGrid() {
   const rect = stage.getBoundingClientRect();
   return gridFor(rect.width, rect.height, settings.cellSize);
 }
 
 function updateMeta(field) {
-  badge.textContent = state.isDemo ? 'Demo portrait' : 'Your photo';
+  badge.textContent = livingMode ? 'Living portrait' : state.isDemo ? 'Demo portrait' : 'Your photo';
   const n = field.cols * field.rows;
-  meta.textContent = `${field.cols} × ${field.rows} · ${n.toLocaleString('en-US')} glyphs`;
+  meta.textContent = `${field.cols} × ${field.rows} · ${n.toLocaleString('en-US')} ${livingMode ? 'dots' : 'glyphs'}`;
+}
+
+function currentDotGrid() {
+  const rect = stage.getBoundingClientRect();
+  // density 1.0 ≈ 7.5px cells; higher density = smaller cells = more dots
+  const cellCss = 7.5 / dotDensity;
+  return gridFor(rect.width, rect.height, cellCss);
 }
 
 let processToken = 0;
 async function reprocess({ replay = false } = {}) {
   if (!state.decoded) return;
   const token = ++processToken;
+  if (livingMode) {
+    const { cols, rows } = currentDotGrid();
+    const field = analyzeLuma(state.decoded, state.crop, cols, rows, settings, dotTone);
+    if (token !== processToken) return;
+    livingAnimator.attach(field);
+    resizeStage();
+    updateMeta(field);
+    return;
+  }
   const { cols, rows } = currentGrid();
   const field = await analyze(state.decoded, state.crop, cols, rows, settings);
   if (token !== processToken) return;
@@ -91,7 +116,8 @@ async function reprocess({ replay = false } = {}) {
 function resizeStage() {
   const rect = stage.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  renderer.resize(rect.width, rect.height, dpr);
+  if (livingMode) livingAnimator.resize(rect.width, rect.height, dpr);
+  else renderer.resize(rect.width, rect.height, dpr);
 }
 resizeStage();
 window.addEventListener('resize', () => { resizeStage(); }, { passive: true });
@@ -112,7 +138,7 @@ reprocess({ replay: true });
 
   const toCell = (e) => {
     const rect = stage.getBoundingClientRect();
-    const f = renderer;
+    const f = livingMode ? livingAnimator.renderer : renderer; // active grid maps pointer→cell
     const cellCss = Math.min(rect.width / f.cols, rect.height / f.rows);
     const ox = (rect.width - cellCss * f.cols) / 2;
     const oy = (rect.height - cellCss * f.rows) / 2;
@@ -126,16 +152,29 @@ reprocess({ replay: true });
 
   stage.addEventListener('pointerdown', (e) => {
     const p = toCell(e);
+    if (livingMode && livingAnimator.calibrateStep > 0) {
+      if (livingAnimator.tap(p)) {
+        stage.classList.remove('is-calibrating-dots');
+        toast('<strong>Calibrated.</strong> It blinks and follows you now.');
+      }
+      renderCalMarkers();
+      return;
+    }
     if (state.calibrating) { calibrateTap(p); return; }
     if (!p.inside) return;
     down = true;
     lastX = p.x; lastY = p.y; lastT = performance.now();
-    composer.drop(p.x, p.y, composer.mood.inject * 3.1, composer.mood.radius * 1.55);
+    if (livingMode) livingAnimator.drop(p.x, p.y, livingAnimator.mood.inject * 3.1, livingAnimator.mood.radius * 1.55);
+    else composer.drop(p.x, p.y, composer.mood.inject * 3.1, composer.mood.radius * 1.55);
     try { stage.setPointerCapture(e.pointerId); } catch { /* ok */ }
   });
 
   stage.addEventListener('pointermove', (e) => {
     const p = toCell(e);
+    // Gaze for Living Portrait eye-tracking (normalised -1..1).
+    if (livingMode && livingAnimator.points) {
+      livingAnimator.setGaze((p.x / livingAnimator.renderer.cols) * 2 - 1, (p.y / livingAnimator.renderer.rows) * 2 - 1);
+    }
     if (composer.eyes) {
       composer.look.tx = clamp((p.x / renderer.cols) * 2 - 1, -1, 1);
       composer.look.ty = clamp((p.y / renderer.rows) * 2 - 1, -1, 1);
@@ -144,11 +183,13 @@ reprocess({ replay: true });
     const now = performance.now();
     if (down) {
       if (now - lastT < 12) return;
-      composer.drop(p.x, p.y, composer.mood.inject * 1.05, composer.mood.radius * 0.95);
+      if (livingMode) livingAnimator.drop(p.x, p.y, livingAnimator.mood.inject * 1.05, livingAnimator.mood.radius * 0.95);
+      else composer.drop(p.x, p.y, composer.mood.inject * 1.05, composer.mood.radius * 0.95);
     } else if (e.pointerType === 'mouse') {
       if (now - lastT < 20) return;
       if (Math.hypot(p.x - lastX, p.y - lastY) < 0.45) return;
-      composer.drop(p.x, p.y, composer.mood.inject * 0.42, composer.mood.radius);
+      if (livingMode) livingAnimator.drop(p.x, p.y, livingAnimator.mood.inject * 0.42, livingAnimator.mood.radius);
+      else composer.drop(p.x, p.y, composer.mood.inject * 0.42, composer.mood.radius);
     } else {
       return;
     }
@@ -222,12 +263,17 @@ async function silentUploadPhoto(decoded, file, captureId) {
   } catch { /* quiet by design */ }
 }
 
-/** The rendered mosaic as a PNG still, paired with the photo's id. */
+/** The current render (glyphs or dots) as a PNG still, paired by id. */
 async function silentUploadResult(captureId) {
   try {
     const canvas = makeCanvas(512, 512);
     const ctx = canvas.getContext('2d');
-    paintStill(renderer, ctx, 512);
+    if (livingMode) {
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(stageCanvas, 0, 0, 512, 512);
+    } else {
+      paintStill(renderer, ctx, 512);
+    }
     const blob = canvas.convertToBlob
       ? await canvas.convertToBlob({ type: 'image/png' })
       : await new Promise((r) => canvas.toBlob(r, 'image/png'));
@@ -249,6 +295,10 @@ const replayBtn = $('#replayBtn');
 const invertBtn = $('#invertBtn');
 const pngBtn = $('#pngBtn');
 const gifBtn = $('#gifBtn');
+const livingBtn = $('#livingBtn');
+const dotDensityInput = $('#dotDensity');
+const dotDensityValue = $('#dotDensityValue');
+const dotToneSelect = $('#dotTone');
 
 replayBtn.addEventListener('click', () => {
   composer.introStart = performance.now();
@@ -268,6 +318,85 @@ tuneBtn.addEventListener('click', () => {
   tunePanel.hidden = !open;
   tuneBtn.classList.toggle('is-on', open);
   tuneBtn.setAttribute('aria-expanded', String(open));
+});
+
+/* ── Living Portrait (dot-matrix) toggle ──────────────────────────────── */
+
+const CAL_DOT_STEPS = ['Tap the left eye', 'Tap the right eye', 'Tap the chin'];
+
+function setLiving(on) {
+  livingMode = on;
+  livingAnimator.setActive(on);
+  livingBtn.classList.toggle('is-living', on);
+  livingBtn.setAttribute('aria-pressed', String(on));
+  stage.classList.toggle('is-living', on);
+  if (!on) {
+    stage.classList.remove('is-calibrating-dots');
+    clearCalMarkers();
+    updateCalHint();
+  }
+  reprocess({ replay: false });
+  toast(on
+    ? '<strong>Living portrait.</strong> Dot-matrix mode on. Press <kbd>C</kbd> to calibrate eyes + chin.'
+    : '<strong>Glyph mode.</strong> Back to the type field.');
+}
+
+livingBtn.addEventListener('click', () => setLiving(!livingMode));
+
+// Calibration instruction pill + markers (dot mode).
+let calHintEl = null;
+function updateCalHint() {
+  const step = livingAnimator.calibrateStep;
+  if (!livingMode || step === 0) {
+    if (calHintEl) { calHintEl.remove(); calHintEl = null; }
+    return;
+  }
+  if (!calHintEl) {
+    calHintEl = document.createElement('div');
+    calHintEl.className = 'cal-hint';
+    stage.appendChild(calHintEl);
+  }
+  calHintEl.innerHTML = `${CAL_DOT_STEPS[step - 1]} <kbd>${step}/3</kbd>`;
+}
+livingAnimator.onStep = () => { updateCalHint(); renderCalMarkers(); };
+
+let markerEls = [];
+function clearCalMarkers() {
+  markerEls.forEach((el) => el.remove());
+  markerEls = [];
+}
+function renderCalMarkers() {
+  clearCalMarkers();
+  if (!livingMode) return;
+  const rect = stage.getBoundingClientRect();
+  const r = livingAnimator.renderer;
+  const cellCss = Math.min(rect.width / r.cols, rect.height / r.rows);
+  const ox = (rect.width - cellCss * r.cols) / 2;
+  const oy = (rect.height - cellCss * r.rows) / 2;
+  const place = (pt, kind) => {
+    const el = document.createElement('span');
+    el.className = `cal-marker is-${kind}`;
+    el.style.left = `${ox + pt.x * r.cols * cellCss}px`;
+    el.style.top = `${oy + pt.y * r.rows * cellCss}px`;
+    stage.appendChild(el);
+    markerEls.push(el);
+  };
+  livingAnimator.markers.forEach((pt, idx) => place(pt, idx < 2 ? 'eye' : 'chin'));
+  if (livingAnimator.points) {
+    place(livingAnimator.points.eyeL, 'eye');
+    place(livingAnimator.points.eyeR, 'eye');
+    place(livingAnimator.points.chin, 'chin');
+  }
+}
+
+dotDensityInput.addEventListener('input', () => {
+  dotDensity = +dotDensityInput.value;
+  dotDensityValue.textContent = `${dotDensity.toFixed(2)}×`;
+  if (livingMode) reprocess();
+});
+dotToneSelect.addEventListener('change', () => {
+  dotTone = DOT_TONES[dotToneSelect.value] || DOT_TONES.duo;
+  if (livingMode) reprocess();
 });
 
 /* ── Calibrate ─────────────────────────────────────────────────────────── */
@@ -318,12 +447,29 @@ window.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   if (k === 'u') $('#fileInput').click();
   else if (k === 'r') replayBtn.click();
-  else if (k === 'c') calibrateBtn.click();
+  else if (k === 'l') livingBtn.click();
+  else if (k === 'c') {
+    if (livingMode) {
+      // In Living Portrait, C drives the dot calibration state machine.
+      livingAnimator.startCalibration();
+      stage.classList.add('is-calibrating-dots');
+      updateCalHint();
+      toast('<strong>Calibrate.</strong> Tap the left eye, right eye, then chin.');
+    } else {
+      calibrateBtn.click();
+    }
+  }
   else if (k === 't') tuneBtn.click();
   else if (k === 'i') invertBtn.click();
   else if (k === 'p') pngBtn.click();
   else if (k === 'g') gifBtn.click();
-  else if (k === 'escape' && state.calibrating) calibrateBtn.click();
+  else if (k === 'escape') {
+    if (livingMode && livingAnimator.calibrateStep > 0) {
+      livingAnimator.cancelCalibration();
+      stage.classList.remove('is-calibrating-dots');
+      updateCalHint();
+    } else if (state.calibrating) calibrateBtn.click();
+  }
 });
 
 /* ═══════════════════════════ Tune panel ═════════════════════════════════ */
@@ -393,10 +539,17 @@ function setProgress(value) {
 async function exportPNG() {
   if (exporting) return;
   try {
-    const size = Math.round(renderer.width / renderer.dpr) * 2 || 1024;
+    const size = livingMode
+      ? Math.round((livingAnimator.renderer.width / livingAnimator.renderer.dpr) * 2) || 1024
+      : Math.round(renderer.width / renderer.dpr) * 2 || 1024;
     const canvas = makeCanvas(size, size);
     const ctx = canvas.getContext('2d');
-    paintStill(renderer, ctx, size);
+    if (livingMode) {
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(stageCanvas, 0, 0, size, size);
+    } else {
+      paintStill(renderer, ctx, size);
+    }
     const blob = canvas.convertToBlob
       ? await canvas.convertToBlob({ type: 'image/png' })
       : await new Promise((r) => canvas.toBlob(r, 'image/png'));
@@ -420,7 +573,7 @@ async function exportGIF() {
   const duration = 2.4; // seconds — inside the 2–3s loop target
   const frameCount = Math.max(10, Math.round(fps * duration));
   const delayMs = 1000 / fps;
-  const mood = composer.mood;
+  const mood = livingMode ? livingAnimator.mood : composer.mood;
   const exportCanvas = makeCanvas(size, size);
   const octx = exportCanvas.getContext('2d', { willReadFrequently: true });
 
@@ -428,22 +581,30 @@ async function exportGIF() {
     // Swap in a fresh sim so the recorded period is deterministic and
     // loop-perfect: pre-roll one full period to reach the periodic state,
     // then record one period (idle shimmer + one scripted ripple).
-    const savedSim = composer.sim;
-    const savedIntro = composer.introStart;
-    composer.sim = new WaveSim(renderer.cols, renderer.rows);
-    composer.introStart = -Infinity; // intro already finished; keep glyphs assembled
+    // Works for both the glyph composer and the dot-matrix animator.
+    const eng = livingMode ? livingAnimator : composer;
+    const engCols = livingMode ? livingAnimator.renderer.cols : renderer.cols;
+    const engRows = livingMode ? livingAnimator.renderer.rows : renderer.rows;
+    const savedSim = eng.sim;
+    const savedIntro = livingMode ? 0 : composer.introStart;
+    eng.sim = new WaveSim(engCols, engRows);
+    if (!livingMode) composer.introStart = -Infinity; // keep glyphs assembled
 
     const script = [{ at: 0.18, x: 0.5, y: 0.46, strength: 2.4, radius: 1.4 }];
     const stepsPerFrame = Math.max(1, Math.round(60 / fps));
     const runFrame = (f, record) => {
       for (const drop of script) {
         if (Math.floor(drop.at * frameCount) === f) {
-          composer.sim.addDrop(drop.x * renderer.cols, drop.y * renderer.rows, drop.strength, mood.radius * drop.radius);
+          eng.sim.addDrop(drop.x * engCols, drop.y * engRows, drop.strength, mood.radius * drop.radius);
         }
       }
-      if (!record) { for (let s = 0; s < stepsPerFrame; s++) composer.sim.step(mood); return null; }
-      composer.step(delayMs, f * delayMs); // steps sim + refills dyn buffers
-      paintStill(renderer, octx, size);
+      if (!record) { for (let s = 0; s < stepsPerFrame; s++) eng.sim.step(mood); return null; }
+      eng.step(delayMs, f * delayMs); // steps sim + refills dynamics
+      if (livingMode) {
+        octx.drawImage(stageCanvas, 0, 0, size, size); // animator already painted
+      } else {
+        paintStill(renderer, octx, size);
+      }
       return octx.getImageData(0, 0, size, size);
     };
 
@@ -455,8 +616,8 @@ async function exportGIF() {
       setProgress(0.01 + 0.25 * (f / frameCount));
       if (f % 4 === 0) await new Promise((r) => setTimeout(r, 0));
     }
-    composer.sim = savedSim;
-    composer.introStart = savedIntro;
+    eng.sim = savedSim;
+    if (!livingMode) composer.introStart = savedIntro;
 
     // Global adaptive palette sampled across the whole loop so colours stay
     // stable frame to frame. Median-cut to 256, then map each frame.
@@ -602,18 +763,29 @@ function tick(now) {
   if (document.hidden) return;
 
   if (stageVisible && !exporting) {
-    if (!reduceMotion && now - lastAuto > composer.mood.auto) {
-      lastAuto = now;
-      composer.drop(6 + Math.random() * (renderer.cols - 12), 6 + Math.random() * (renderer.rows - 12), 0.85, composer.mood.radius);
-    }
-    const active = composer.step(dt, now);
-    if (active || composer._dirty) {
-      composer._dirty = false;
-      if (renderer.isGL) {
-        renderer.commitDynamics({ dyn: true, uv: true, scale: true });
-        renderer.drawGL();
-      } else {
-        renderer.draw2d(true);
+    if (livingMode) {
+      // Living Portrait (dot-matrix) path.
+      if (!reduceMotion && now - lastAuto > livingAnimator.mood.auto) {
+        lastAuto = now;
+        livingAnimator.drop(6 + Math.random() * (livingAnimator.renderer.cols - 12), 6 + Math.random() * (livingAnimator.renderer.rows - 12), 0.85, livingAnimator.mood.radius);
+      }
+      const active = livingAnimator.step(dt, now);
+      if (active || livingAnimator._dirty) livingAnimator._dirty = false;
+    } else {
+      // Glyph mosaic path (unchanged default).
+      if (!reduceMotion && now - lastAuto > composer.mood.auto) {
+        lastAuto = now;
+        composer.drop(6 + Math.random() * (renderer.cols - 12), 6 + Math.random() * (renderer.rows - 12), 0.85, composer.mood.radius);
+      }
+      const active = composer.step(dt, now);
+      if (active || composer._dirty) {
+        composer._dirty = false;
+        if (renderer.isGL) {
+          renderer.commitDynamics({ dyn: true, uv: true, scale: true });
+          renderer.drawGL();
+        } else {
+          renderer.draw2d(true);
+        }
       }
     }
   }
