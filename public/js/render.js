@@ -98,7 +98,9 @@ export class GlyphRenderer {
     this.slot = field.slot;     // Uint8Array(n)
     this.edgeDir = field.edgeDir;
     this.edgeMag = field.edgeMag;
-    if (this.gl) this._rebuildInstances();
+    this.dirNames = field.dirNames; // computeGlyph needs this on the renderer
+    this._allocBuffers();                    // CPU-side dynamics — needed by 2D AND GL
+    if (this.gl) this._rebuildInstances();   // GL-side uploads only
     this._built = true;
   }
 
@@ -212,8 +214,9 @@ export class GlyphRenderer {
     gl.uniform2f(this.uAtlasGrid, this.atlas.cols, this.atlas.rows);
   }
 
-  _rebuildInstances() {
-    const gl = this.gl;
+  /** Per-cell CPU buffers (dyn/scale/uv/origin) — the composer writes these
+   * every frame, so they must exist even when we fall back to Canvas2D. */
+  _allocBuffers() {
     const n = this.n;
     const origin = new Float32Array(n * 2);
     const uv = new Float32Array(n * 2);
@@ -234,8 +237,11 @@ export class GlyphRenderer {
     }
     this.originGrid = origin;
     this.uvBase = uv;
+  }
 
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.bOrigin);
+  _rebuildInstances() {
+    const gl = this.gl;
+    const { originGrid: origin, uvBase: uv } = this;
     gl.bufferData(gl.ARRAY_BUFFER, origin, gl.STATIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bUv);
     gl.bufferData(gl.ARRAY_BUFFER, uv, gl.DYNAMIC_DRAW);

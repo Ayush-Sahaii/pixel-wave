@@ -170,7 +170,10 @@ export function spawnRipple(container, clientX, clientY) {
 export function initDropzone(zone, input, onFile) {
   if (!zone || !input) return;
 
-  zone.addEventListener('click', () => input.click());
+  // The input lives inside the zone, so a synthetic input.click() would
+  // bubble right back here and recurse until the stack blows — the picker
+  // would never open. Only forward clicks that didn't come from the input.
+  zone.addEventListener('click', (e) => { if (e.target !== input) input.click(); });
   zone.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); }
   });

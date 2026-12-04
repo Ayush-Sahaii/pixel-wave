@@ -497,6 +497,9 @@ select:disabled { opacity: .35; cursor: not-allowed; }
 .tune-panel {
   pointer-events: auto;
   width: min(94vw, 560px);
+  max-height: min(72svh, 560px);
+  overflow-y: auto;
+  scrollbar-width: thin;
   padding: 1.1rem 1.2rem 1.2rem;
   border-radius: var(--radius-l);
   animation: tune-in .4s var(--ease-spring) both;
@@ -526,6 +529,24 @@ select:disabled { opacity: .35; cursor: not-allowed; }
   border-color: rgba(34, 211, 238, .5);
   box-shadow: 0 0 18px rgba(34, 211, 238, .28) inset;
 }
+
+/* Phones: the dock must fit 360px viewports — compact icon buttons,
+   horizontal scroll as overflow insurance, no kbd hints on touch. */
+@media (max-width: 640px) {
+  .dock-wrap { width: 100vw; }
+  .dock {
+    max-width: calc(100vw - .8rem);
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: .4rem;
+  }
+  .dock::-webkit-scrollbar { display: none; }
+  .dock-btn { min-width: 46px; padding: .48rem .45rem .4rem; }
+  .dock-btn:not(.dock-primary) .dock-label { display: none; }
+  .dock-key { display: none; }
+  .dock-primary { min-width: 64px; }
+}
+
 .stage.is-living .stage-canvas { filter: none; }
 .stage.is-calibrating-dots { cursor: crosshair; }
 .stage.is-calibrating-dots .stage-overlay { opacity: .25; transition: opacity .3s; }

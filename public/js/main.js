@@ -225,12 +225,8 @@ async function handleFile(file) {
     state.captureId = captureId;
     composer.clearEyes();
 
-    const { cols, rows } = currentGrid();
-    const field = await analyze(decoded, crop, cols, rows, settings);
-    renderer.setCells(field);
-    resizeStage();
-    composer.attach(field);
-    updateMeta(field);
+    // Mode-aware rebuild: glyphs or dots, whichever is active.
+    await reprocess({ replay: true });
     toast(`<strong>${escapeHtml(state.name)}</strong> is alive. Move across it.`);
     silentUploadResult(captureId);
   } catch (err) {
